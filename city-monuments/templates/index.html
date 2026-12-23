@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <title>Архітектурні пам'ятки</title>
+    <style>
+        body { font-family: sans-serif; margin: 30px; }
+        table { border-collapse: collapse; }
+        th, td { border: 1px solid #ccc; padding: 8px; text-align: left; }
+        th { background: #f0ebe3; }
+        .actions { display: flex; gap: 8px; }
+        .actions form { margin: 0; }
+        .edit-button, .delete-button {
+            padding: 6px 12px;
+            border: 2px solid;
+            border-radius: 4px;
+            font: 14px sans-serif;
+            text-decoration: none;
+            cursor: pointer;
+        }
+        .edit-button {color: #4f6d7a; border-color: #4f6d7a; }
+        .edit-button:hover { background: #3d5661; color: #fff}
+        .delete-button { background: #a8544b; border-color: #a8544b; color: #fff; }
+        .delete-button:hover { background: #8c433b; }
+        a { color: #4f6d7a; }
+    </style>
+</head>
+<body>
+    <h2>Архітектурні пам'ятки Харкова</h2>
+    <p>
+        <a class="edit-button" href="/create">Додати пам'ятку</a>
+        <a class="edit-button" href="/analytics">Статистика</a>
+    </p>
+    <table>
+        <thead>
+            <tr>
+                <th>№</th>
+                <th>Назва</th>
+                <th>Тип</th>
+                <th>Роки будівництва</th>
+                <th>Стиль</th>
+                <th>Архітектори</th>
+                <th>Адреса</th>
+                <th>Охоронний статус</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+        {{range .}}
+            <tr>
+                <td>{{.Id}}</td>
+                <td><a href="/monument?id={{.Id}}">{{.Name}}</a></td>
+                <td>{{.Type}}</td>
+                <td>{{if .BuiltFrom.Valid}}{{.BuiltFrom.Int64}}{{else}}?{{end}}–{{if .BuiltTo.Valid}}{{.BuiltTo.Int64}}{{else}}?{{end}}</td>
+                <td>{{if .Style.Valid}}{{.Style.String}}{{else}}не визначено{{end}}</td>
+                <td>{{if .Architects.Valid}}{{.Architects.String}}{{else}}невідомі{{end}}</td>
+                <td>{{.Address}}</td>
+                <td>{{if .ProtectionStatus.Valid}}{{.ProtectionStatus.String}}{{else}}не вказано{{end}}</td>
+                <td>
+                    <div class="actions">
+                        <a class="edit-button" href="/edit?id={{.Id}}">Редагувати</a>
+                        <form method="POST" action="/delete" onsubmit="return confirm('Видалити пам\'ятку «{{.Name}}»?\n\nЇї дані та фото буде видалено назавжди.')">
+                            <input type="hidden" name="id" value="{{.Id}}">
+                            <button class="delete-button" type="submit">Видалити</button>
+                        </form>
+                    </div>
+                </td>
+            </tr>
+        {{end}}
+        </tbody>
+    </table>
+</body>
+</html>

@@ -1,0 +1,54 @@
+{{define "bars"}}
+    {{range .}}
+    <div class="row">
+        <span>{{.Label}}</span>
+        <div class="track"><div class="bar" style="width: {{.Percent}}%"></div></div>
+        <b>{{.Count}}</b>
+    </div>
+    {{else}}
+    <p class="muted">Даних ще немає.</p>
+    {{end}}
+{{end}}
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <title>Статистика</title>
+    <style>
+        body { font-family: sans-serif; margin: 30px auto; max-width: 900px; padding: 0 20px; line-height: 1.5; }
+        a { color: #4f6d7a; text-decoration: none; }
+        h3 { margin-top: 32px; border-bottom: 1px solid #ccc; padding-bottom: 4px; }
+        .totals { display: flex; flex-wrap: wrap; gap: 16px; }
+        .totals div { background: #f0ebe3; border-radius: 4px; padding: 12px 20px; }
+        .totals b { display: block; font-size: 28px; line-height: 1.2; }
+        .row { display: grid; grid-template-columns: 220px 1fr 30px; gap: 12px; align-items: center; margin: 8px 0; }
+        .track { background: #f0ebe3; border-radius: 4px; }
+        .bar { background: #4f6d7a; height: 18px; border-radius: 4px; }
+        .muted { color: #666; }
+    </style>
+</head>
+<body>
+    <p><a href="/">← До списку</a></p>
+    <h2>Статистика архітектурних пам'яток</h2>
+
+    <div class="totals">
+        <div><b>{{.MonumentsTotal}}</b>Пам'ятки</div>
+        <div><b>{{.ArchitectsTotal}}</b>Архітектори</div>
+        <div><b>{{.RestorationTotal}}</b>Записи про реставрації</div>
+    </div>
+
+    <h3>Архітектурні стилі</h3>
+    {{if .Styles}}
+    <p>Найпоширеніші: <b>{{.PopularStyles}}</b><br>
+       Найрідкісніші: <b>{{.RareStyles}}</b></p>
+    {{end}}
+    {{template "bars" .Styles}}
+
+    <h3>Коли завершено будівництво</h3>
+    {{template "bars" .Centuries}}
+
+    <h3>Розподіл за районами</h3>
+    {{template "bars" .Districts}}
+
+</body>
+</html>

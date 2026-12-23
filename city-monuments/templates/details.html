@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <title>{{.Name}}</title>
+    <style>
+        body { font-family: sans-serif; margin: 30px auto; max-width: 900px; padding: 0 20px; line-height: 1.5; }
+        a { color: #4f6d7a; text-decoration: none;}
+        h3 { margin-top: 28px; border-bottom: 1px solid #ddd; padding-bottom: 4px; }
+        .gallery { display: flex; flex-wrap: wrap; gap: 16px; }
+        figure { margin: 0; }
+        .gallery img { height: 260px; max-width: 100%; border-radius: 4px; }
+        figcaption, .muted { color: #666; font-size: 14px; }
+        th { text-align: left; vertical-align: top; padding: 4px 24px 4px 0; font-weight: normal; color: #666; }
+        td { padding: 4px 0; }
+    </style>
+</head>
+<body>
+    <p><a href="/">← До списку</a></p>
+    <h1>{{.Name}}</h1>
+
+    {{if .Images}}
+    <div class="gallery">
+        {{range .Images}}
+        <figure>
+            <a href="{{.Url}}" target="_blank" rel="noreferrer"><img src="{{.Url}}" alt="{{$.Name}}" referrerpolicy="no-referrer"></a>
+            {{if .Date.Valid}}<figcaption>{{.Date.Time.Format "02.01.2006"}}</figcaption>{{end}}
+        </figure>
+        {{end}}
+    </div>
+    {{else}}
+    <p class="muted">Фото ще немає.</p>
+    {{end}}
+
+    {{if .Description.Valid}}<p>{{.Description.String}}</p>{{end}}
+
+    <h3>Загальні відомості</h3>
+    <table>
+        <tr><th>Тип</th><td>{{.Type}}</td></tr>
+        <tr><th>Роки будівництва</th><td>{{if .BuiltFrom.Valid}}{{.BuiltFrom.Int64}}{{else}}?{{end}}–{{if .BuiltTo.Valid}}{{.BuiltTo.Int64}}{{else}}?{{end}}</td></tr>
+        <tr><th>Охоронний статус</th><td>{{if .ProtectionStatus.Valid}}{{.ProtectionStatus.String}}{{else}}не вказано{{end}}</td></tr>
+        <tr><th>Адреса</th><td>{{.Address}}{{if .District.Valid}} ({{.District.String}} район){{end}}
+            {{if and .Latitude.Valid .Longitude.Valid}}<br><a href="https://www.google.com/maps/search/?api=1&amp;query={{.Latitude.String}},{{.Longitude.String}}" target="_blank">Показати на карті</a>{{end}}</td></tr>
+        <tr><th>Стиль</th><td>{{if .Style.Valid}}{{.Style.String}}{{if .StylePeriod.Valid}}, {{.StylePeriod.String}}{{end}}
+            {{if .StyleDescription.Valid}}<br><span class="muted">{{.StyleDescription.String}}</span>{{end}}{{else}}не визначено{{end}}</td></tr>
+    </table>
+
+    <h3>Архітектори</h3>
+    {{if .Architects}}
+    <ul>
+        {{range .Architects}}
+        <li>{{.FullName}}{{if .BirthYear.Valid}} ({{.BirthYear.Int64}}–{{if .DeathYear.Valid}}{{.DeathYear.Int64}}{{end}}){{end}}{{if .Contribution.Valid}} – {{.Contribution.String}}{{end}}</li>
+        {{end}}
+    </ul>
+    {{else}}
+    <p class="muted">Автор невідомий.</p>
+    {{end}}
+
+    <h3>Історія реставрацій</h3>
+    {{if .Restorations}}
+    <ul>
+        {{range .Restorations}}
+        <li><b>{{.Year}}</b>{{if .Description.Valid}} – {{.Description.String}}{{end}}{{if .Organization.Valid}} ({{.Organization.String}}){{end}}</li>
+        {{end}}
+    </ul>
+    {{else}}
+    <p class="muted">Записів про реставрацію немає.</p>
+    {{end}}
+</body>
+</html>

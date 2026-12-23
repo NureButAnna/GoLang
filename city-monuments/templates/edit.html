@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <title>Редагування: {{.Name}}</title>
+    <style>
+        body { font-family: sans-serif; margin: 30px; max-width: 500px; }
+        label { display: block; margin-top: 12px; }
+        input[type=text], input[type=number], select, textarea { width: 100%; padding: 6px; box-sizing: border-box; }
+        fieldset { margin-top: 16px; border: 1px solid #ccc; }
+        button { margin-top: 16px; padding: 8px 20px; }
+        .old-photo { display: inline-block; margin-right: 12px; }
+        .old-photo img { display: block; height: 100px; border-radius: 4px; }
+        .save-button, .cancel-button {
+            display: inline-block;
+            margin-top: 16px;
+            padding: 8px 20px;
+            border-radius: 4px;
+            font: 14px sans-serif;
+            text-decoration: none;
+            cursor: pointer;
+        }
+        .save-button { background: #4f6d7a; color: #fff;  border: 1px solid #4f6d7a;}
+        .save-button:hover { background: #3d5661; }
+        .cancel-button { background: #fff; color: #a8544b; border: 1px solid #a8544b}
+        .cancel-button:hover { background: #a8544b; color: #fff}
+    </style>
+</head>
+<body>
+    <h2>Редагувати пам'ятку</h2>
+    <form method="POST" enctype="multipart/form-data">
+        <label>Назва *
+            <input type="text" name="name" value="{{.Name}}" maxlength="200" required>
+        </label>
+        <label>Тип *
+            <input type="text" name="type" value="{{.Type}}" maxlength="50" placeholder="храм, житловий будинок..." required>
+        </label>
+        <label>Початок будівництва (рік)
+            <input type="number" name="built_from" value="{{.BuiltFrom}}" min="1000" max="2100">
+        </label>
+        <label>Завершення будівництва (рік)
+            <input type="number" name="built_to" value="{{.BuiltTo}}" min="1000" max="2100">
+        </label>
+        <label>Стиль
+            <select name="style_id">
+                <option value="">не визначено</option>
+                {{range .Styles}}
+                <option value="{{.Id}}"{{if eq .Id $.StyleId}} selected{{end}}>{{.Name}}</option>
+                {{end}}
+            </select>
+        </label>
+        <label>Охоронний статус
+            <input type="text" name="protection_status" value="{{.ProtectionStatus}}" maxlength="50" list="statuses">
+            <datalist id="statuses">
+                <option value="національного значення">
+                <option value="місцевого значення">
+            </datalist>
+        </label>
+        <label>Опис
+            <textarea name="description" rows="5">{{.Description}}</textarea>
+        </label>
+
+        <fieldset>
+            <legend>Адреса</legend>
+            <label>Вулиця *
+                <input type="text" name="street" value="{{.Street}}" maxlength="150" required>
+            </label>
+            <label>Номер будинку
+                <input type="text" name="building_number" value="{{.BuildingNumber}}" maxlength="10">
+            </label>
+            <label>Район
+                <input type="text" name="district" value="{{.District}}" maxlength="100">
+            </label>
+            <label>Широта
+                <input type="number" name="latitude" value="{{.Latitude}}" step="any" min="-90" max="90">
+            </label>
+            <label>Довгота
+                <input type="number" name="longitude" value="{{.Longitude}}" step="any" min="-180" max="180">
+            </label>
+        </fieldset>
+
+        <label>Архітектори
+            <input type="text" name="architects" value="{{.Architects}}" placeholder="Бекетов Олексій Миколайович, Піскунов Михайло">
+        </label>
+        <small>Прізвище Ім'я По батькові. Кількох архітекторів розділіть комою.</small><br>
+
+        <fieldset>
+            <legend>Фото</legend>
+            {{range .Photos}}
+            <label class="old-photo">
+                <img src="{{.Url}}" alt="Фото">
+                <span><input type="checkbox" name="delete_photo" value="{{.Id}}"> Видалити</span>
+            </label>
+            {{end}}
+            <div id="photos">
+                <div class="photo">
+                    <label>Файл (JPG, PNG або WEBP)
+                        <input type="file" name="photo_0" accept="image/jpeg,image/png,image/webp">
+                    </label>
+                    <label>Дата зйомки
+                        <input type="date" name="photo_date_0">
+                    </label>
+                </div>
+            </div>
+            <button type="button" id="add-photo">+ Ще одне фото</button>
+        </fieldset>
+
+        <button class="save-button" type="submit">Зберегти зміни</button>
+        <a class="cancel-button" href="/">Скасувати</a>
+    </form>
+
+    <script>
+        const photos = document.getElementById('photos');
+        const addButton = document.getElementById('add-photo');
+        addButton.addEventListener('click', () => {
+            const number = photos.children.length;
+            const copy = photos.children[0].cloneNode(true);
+            const [file, date] = copy.querySelectorAll('input');
+            file.name = 'photo_' + number;
+            date.name = 'photo_date_' + number;
+            file.value = '';
+            date.value = '';
+            photos.append(copy);
+            addButton.hidden = photos.children.length >= 20;
+        });
+    </script>
+</body>
+</html>

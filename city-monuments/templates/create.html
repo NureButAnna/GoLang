@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <title>Нова пам'ятка</title>
+    <style>
+        body { font-family: sans-serif; margin: 30px; max-width: 500px; }
+        label { display: block; margin-top: 12px; }
+        input[type=text], input[type=number], select, textarea { width: 100%; padding: 6px; box-sizing: border-box; }
+        fieldset { margin-top: 16px; border: 1px solid #ccc; }
+        .save-button, .cancel-button {
+            display: inline-block;
+            margin-top: 16px;
+            padding: 8px 20px;
+            border-radius: 4px;
+            font: 14px sans-serif;
+            text-decoration: none;
+            cursor: pointer;
+        }
+        .save-button { background: #4f6d7a; color: #fff;  border: 1px solid #4f6d7a;}
+        .save-button:hover { background: #3d5661; }
+        .cancel-button { background: #fff; color: #a8544b; border: 1px solid #a8544b}
+        .cancel-button:hover { background: #a8544b; color: #fff}
+    </style>
+</head>
+<body>
+    <h2>Додати пам'ятку</h2>
+    <form method="POST" enctype="multipart/form-data">
+        <label>Назва *
+            <input type="text" name="name" maxlength="200" required>
+        </label>
+        <label>Тип *
+            <input type="text" name="type" maxlength="50" placeholder="храм, житловий будинок..." required>
+        </label>
+        <label>Початок будівництва (рік)
+            <input type="number" name="built_from" min="1000" max="2100">
+        </label>
+        <label>Завершення будівництва (рік)
+            <input type="number" name="built_to" min="1000" max="2100">
+        </label>
+        <label>Стиль
+            <select name="style_id">
+                <option value="">не визначено</option>
+                {{range .Styles}}
+                <option value="{{.Id}}">{{.Name}}</option>
+                {{end}}
+            </select>
+        </label>
+        <label>Охоронний статус
+            <select name="protection_status">
+                <option value="">не вказано</option>
+                <option>національного значення</option>
+                <option>місцевого значення</option>
+            </select>
+        </label>
+        <label>Опис
+            <textarea name="description" rows="3"></textarea>
+        </label>
+
+        <fieldset>
+            <legend>Адреса</legend>
+            <label>Вулиця *
+                <input type="text" name="street" maxlength="150" required>
+            </label>
+            <label>Номер будинку
+                <input type="text" name="building_number" maxlength="10">
+            </label>
+            <label>Район
+                <input type="text" name="district" maxlength="100">
+            </label>
+        </fieldset>
+
+        <label>Архітектори
+            <input type="text" name="architects" placeholder="Бекетов Олексій Миколайович, Піскунов Михайло">
+        </label>
+        <small>Прізвище Ім'я По батькові. Кількох архітекторів розділіть комою.</small><br>
+
+        <fieldset>
+            <legend>Фото</legend>
+            <div id="photos">
+                <div class="photo">
+                    <label>Файл (JPG, PNG або WEBP)
+                        <input type="file" name="photo_0" accept="image/jpeg,image/png,image/webp">
+                    </label>
+                    <label>Дата зйомки
+                        <input type="date" name="photo_date_0">
+                    </label>
+                </div>
+            </div>
+            <button type="button" id="add-photo">+ Ще одне фото</button>
+        </fieldset>
+
+        <button class="save-button" type="submit">Зберегти</button>
+        <a class="cancel-button" href="/">Скасувати</a>
+    </form>
+
+    <script>
+        const photos = document.getElementById('photos');
+        const addButton = document.getElementById('add-photo');
+        addButton.addEventListener('click', () => {
+            const number = photos.children.length;
+            const copy = photos.children[0].cloneNode(true);
+            const [file, date] = copy.querySelectorAll('input');
+            file.name = 'photo_' + number;
+            date.name = 'photo_date_' + number;
+            file.value = '';
+            date.value = '';
+            photos.append(copy);
+            addButton.hidden = photos.children.length >= 20;
+        });
+    </script>
+</body>
+</html>
